@@ -1,0 +1,10 @@
+﻿{
+    "scoring_seconds":  36.21,
+    "prediction_seconds":  2529.01,
+    "threads":  4,
+    "accuracy":  87.083333333333329,
+    "environment":  "Windows 11, Python 3.11.9, torch 2.7.1+cpu, transformers 5.24.1",
+    "note":  "Local self-evaluation with the unchanged official predictor and scorer; not instructor-verified.",
+    "score":  209,
+    "mean_tool_calls":  7.0125
+}

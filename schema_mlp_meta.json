@@ -1,0 +1,9 @@
+{
+ "input_dim": 1048,
+ "hidden": 256,
+ "items": 14051,
+ "encoder_dim": 1024,
+ "lexical_dim": 24,
+ "pooling": "table: whole table segment; column: cumulative context from table start",
+ "positive_rate": 0.17621521651744843
+}

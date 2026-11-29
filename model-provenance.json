@@ -1,0 +1,57 @@
+{
+  "role": "declarative SQL candidate generator; used unchanged, only as a candidate source",
+  "model": {
+    "repository": "tscholak/2jrayxos",
+    "revision": "a79dc1cdb45dc418d04529fbe5c5a49b80c9158f",
+    "license": "Apache-2.0",
+    "family": "T5 1.1 lm100k large trained for schema-grounded text-to-SQL on CoSQL + Spider",
+    "actual_parameters": 783096832,
+    "weight_dtype": "float32",
+    "weights_sha256": "90f9de5bfde387a681e72d86f0613f486c1061be448718172be620b9f7feccb0",
+    "modified_by_submission": false,
+    "upstream_training_data": "CoSQL train (2,164 dialogues) and Spider train (7,000 examples); no course test-split material was used by this submission to fit anything"
+  },
+  "inference": {
+    "loader": "AutoTokenizer + T5ForConditionalGeneration (local_files_only=True, trust_remote_code=False, use_safetensors=True, torch_dtype=float32)",
+    "threads": 4,
+    "prompt": "<question> | database | <table> : <col> , <col> | ...  (identifier names lower-cased; stored column values that appear in the question are attached as 'col ( value )')",
+    "value_grounding": "one read-only execute probe per task searches the text columns for stored values that are a word match / >=4-char prefix / multi-word match of the question; up to two such values are attached per column",
+    "branches": [
+      "original schema order",
+      "schema order predicted by the learned item ranker"
+    ],
+    "beams_per_branch": 3,
+    "completions_per_task": 6,
+    "max_new_tokens": 256,
+    "max_prompt_tokens": 1024,
+    "decoding": "beam search with early stopping",
+    "eos_guard": "schema-validity-constrained: an EOS is rejected while the partial query does not compile against an empty database built from the tool-provided DDL (up to 24 rejections)",
+    "post_processing": "strip 'database |' prefix; SQLGlot parses exactly one read-only SELECT/WITH; executed only through the official read-only tool",
+    "logged": "outputs/model-calls.jsonl records prompt, generated text, parsed SQL, beam score, token counts, beam settings, model id, revision and weight hash"
+  },
+  "learned_components": {
+    "schema_ranker": {
+      "file": "schema_mlp.npz",
+      "type": "two-layer MLP: input = T5 encoder state (table: pooled over the table segment; column: pooled over the cumulative context from the table start) + 24 lexical/structural features; 256 ReLU hidden units; sigmoid",
+      "fit_on": "official training split only: 480 tasks, train_memory.jsonl gold SQL",
+      "items": 14051,
+      "parameters": 289000,
+      "held_out_schema_map": 0.9735,
+      "purpose": "orders tables and columns for the second prompt branch; never filters the schema and never sees evaluation data"
+    },
+    "candidate_selector": {
+      "file": "selector.json",
+      "type": "logistic model over candidate/beam/consensus/agreement features",
+      "fit_on": "official training split only",
+      "purpose": "ranks verified candidates; it never sees evaluation data"
+    }
+  },
+  "data": {
+    "benchmark": "spider-sql-repair-public-evaluation-v3",
+    "protocol": "dase7506-sql-repair-v1",
+    "manifest_sha256": "bf7a517249ebe31b9cad8cbf5d6598fde98316d89f9aa1172cae3ad83289a6bc",
+    "test_bank_sha256": "598b1a072a47cdcf7308dc5646ae2bffd356390ab8df533510b69f2c884d712c",
+    "fit_on_test_labels": false,
+    "reads_grading_databases": false
+  }
+}

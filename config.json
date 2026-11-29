@@ -1,0 +1,11 @@
+{
+ "use_hints": true,
+ "model_beams": 3,
+ "beam_checks": 3,
+ "match_weight": 20,
+ "conflict_weight": 10,
+ "repair_checks": 1,
+ "probe": true,
+ "submit_first": false,
+ "repair_last_beam": true
+}
